@@ -1,0 +1,134 @@
+[
+  {
+    "id": "1",
+    "title": "Aurora Phone Pro",
+    "slug": "aurora-phone-pro",
+    "category": "phones",
+    "price": 899,
+    "rating": 4.8,
+    "reviewCount": 1240,
+    "image": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800&q=80",
+    "description": "Flagship smartphone with AMOLED display, 5G, and all-day battery. Glass-matte finish in midnight blue."
+  },
+  {
+    "id": "2",
+    "title": "PulseBook Air 14",
+    "slug": "pulsebook-air-14",
+    "category": "laptops",
+    "price": 1299,
+    "rating": 4.7,
+    "reviewCount": 892,
+    "image": "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&q=80",
+    "description": "Ultralight laptop for creators. Silent keyboard, 14\" retina panel, and 18-hour battery life."
+  },
+  {
+    "id": "3",
+    "title": "VoltPods Max",
+    "slug": "voltpods-max",
+    "category": "audio",
+    "price": 249,
+    "rating": 4.6,
+    "reviewCount": 2103,
+    "image": "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=800&q=80",
+    "description": "Adaptive noise cancellation, spatial audio, and a comfortable over-ear design for long sessions."
+  },
+  {
+    "id": "4",
+    "title": "Nexus Tablet S",
+    "slug": "nexus-tablet-s",
+    "category": "tablets",
+    "price": 599,
+    "rating": 4.5,
+    "reviewCount": 456,
+    "image": "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=800&q=80",
+    "description": "11\" tablet with stylus support, perfect for sketching, reading, and split-screen productivity."
+  },
+  {
+    "id": "5",
+    "title": "ChromeWave Watch",
+    "slug": "chromewave-watch",
+    "category": "wearables",
+    "price": 329,
+    "rating": 4.4,
+    "reviewCount": 1678,
+    "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&q=80",
+    "description": "Health tracking, sapphire glass, and week-long battery in a slim titanium case."
+  },
+  {
+    "id": "6",
+    "title": "Photon Gaming Laptop",
+    "slug": "photon-gaming-laptop",
+    "category": "laptops",
+    "price": 1899,
+    "rating": 4.9,
+    "reviewCount": 734,
+    "image": "https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=800&q=80",
+    "description": "RTX-class graphics, high-refresh display, and vapor chamber cooling for marathon gaming."
+  },
+  {
+    "id": "7",
+    "title": "Orbit Phone Lite",
+    "slug": "orbit-phone-lite",
+    "category": "phones",
+    "price": 449,
+    "rating": 4.3,
+    "reviewCount": 982,
+    "image": "https://images.unsplash.com/photo-1565849904461-04a58ad377e0?w=800&q=80",
+    "description": "Compact 6.1\" phone with excellent cameras and two-day battery for everyday use."
+  },
+  {
+    "id": "8",
+    "title": "Echo Soundbar",
+    "slug": "echo-soundbar",
+    "category": "audio",
+    "price": 399,
+    "rating": 4.5,
+    "reviewCount": 512,
+    "image": "https://images.unsplash.com/photo-1545454675-3531b543be5d?w=800&q=80",
+    "description": "Dolby Atmos soundbar with wireless subwoofer and voice assistant built in."
+  },
+  {
+    "id": "9",
+    "title": "Matrix Ultrabook",
+    "slug": "matrix-ultrabook",
+    "category": "laptops",
+    "price": 1599,
+    "rating": 4.8,
+    "reviewCount": 623,
+    "image": "https://images.unsplash.com/photo-1525547719571-a2d4ac8944e2?w=800&q=80",
+    "description": "Carbon fiber chassis, OLED touch display, and instant wake for mobile professionals."
+  },
+  {
+    "id": "10",
+    "title": "Skyline Drone Mini",
+    "slug": "skyline-drone-mini",
+    "category": "drones",
+    "price": 699,
+    "rating": 4.6,
+    "reviewCount": 289,
+    "image": "https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=800&q=80",
+    "description": "4K gimbal camera, obstacle sensing, and foldable arms for travel-friendly aerial shots."
+  },
+  {
+    "id": "11",
+    "title": "CoreDock Pro",
+    "slug": "coredock-pro",
+    "category": "accessories",
+    "price": 189,
+    "rating": 4.2,
+    "reviewCount": 1440,
+    "image": "https://images.unsplash.com/photo-1625842268584-8f3296236761?w=800&q=80",
+    "description": "Thunderbolt dock with dual 4K output, fast Ethernet, and 96W laptop charging."
+  },
+  {
+    "id": "12",
+    "title": "Lumen 4K Monitor",
+    "slug": "lumen-4k-monitor",
+    "category": "monitors",
+    "price": 549,
+    "rating": 4.7,
+    "reviewCount": 401,
+    "image": "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=800&q=80",
+    "description": "27\" 4K IPS with USB-C hub, 99% DCI-P3, and hardware calibration for designers."
+  }
+]

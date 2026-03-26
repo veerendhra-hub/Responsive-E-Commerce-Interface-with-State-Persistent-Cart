@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NovaTech - modern electronics online store interface" />
+  <title>NovaTech Electronics Store</title>
+  <style>
+    :root {
+      --primary: #007bff;
+      --accent: #28a745;
+      --bg: #f5f7fb;
+      --text: #1f2a37;
+      --muted: #6b7280;
+      --card: #ffffff;
+      --danger: #dc2626;
+      --shadow: 0 8px 24px rgba(17, 24, 39, 0.08);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    button, input, select {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      padding: 0.6rem 0.75rem;
+    }
+    button { cursor: pointer; border: none; }
+    .container { width: min(1200px, calc(100% - 2rem)); margin: 0 auto; }
+    .hidden { display: none !important; }
+    .spinner {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 3px solid #bfdbfe; border-top-color: var(--primary);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: #fff;
+      box-shadow: 0 3px 14px rgba(0,0,0,0.08);
+    }
+    .topbar {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.75rem 0;
+    }
+    .logo { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+    .search-wrap { display: flex; align-items: center; gap: 0.5rem; }
+    .search-wrap input { width: 100%; }
+    .btn {
+      background: var(--primary); color: #fff; border-radius: 10px;
+      padding: 0.65rem 0.9rem; font-weight: 600;
+    }
+    .btn.secondary { background: #eef2ff; color: var(--primary); border: 1px solid #bfdbfe; }
+    .btn.success { background: var(--accent); }
+    .btn.ghost { background: transparent; border: 1px solid #d1d5db; color: var(--text); }
+    .badge {
+      min-width: 20px; height: 20px; border-radius: 999px;
+      background: var(--accent); color: #fff; font-size: 0.75rem;
+      display: inline-flex; align-items: center; justify-content: center; padding: 0 6px;
+    }
+    .hamburger { display: none; background: #eef2ff; color: var(--primary); }
+    .nav-links {
+      display: flex; gap: 0.5rem; padding: 0.5rem 0 0.9rem;
+      overflow-x: auto;
+    }
+    .nav-links button {
+      background: #fff; border: 1px solid #dbe4ff; color: #244a7d; white-space: nowrap;
+    }
+    .account {
+      position: relative;
+    }
+    .account-menu {
+      position: absolute; right: 0; top: 105%;
+      background: #fff; box-shadow: var(--shadow); border-radius: 12px;
+      border: 1px solid #e5e7eb; min-width: 180px; padding: 0.5rem; display: none;
+    }
+    .account-menu button {
+      width: 100%; text-align: left; background: #fff; border: none; padding: 0.55rem;
+    }
+
+    main { padding: 1.2rem 0 2rem; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .hero {
+      border-radius: var(--radius);
+      padding: 2rem 1.25rem;
+      background: linear-gradient(110deg, #eef6ff, #dbeafe);
+      display: grid;
+      gap: 1rem;
+    }
+    .hero h1 { margin: 0; font-size: clamp(1.4rem, 3.3vw, 2.3rem); }
+    .hero p { margin: 0; color: #374151; max-width: 65ch; }
+    .hero-search { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .hero-search input { flex: 1; min-width: 220px; }
+    .promos {
+      margin-top: 1.2rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.9rem;
+    }
+    .promo {
+      border-radius: var(--radius); background: #fff; padding: 1rem; box-shadow: var(--shadow);
+    }
+    .promo strong { color: var(--primary); }
+    .section-title {
+      margin: 1.3rem 0 0.8rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .product-grid { display: grid; gap: 1rem; grid-template-columns: repeat(4, 1fr); }
+    .card {
+      background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(17,24,39,0.14); }
+    .card img { width: 100%; aspect-ratio: 16 / 11; object-fit: cover; }
+    .card-body { padding: 0.85rem; display: grid; gap: 0.5rem; }
+    .meta { color: var(--muted); font-size: 0.9rem; }
+    .price { font-weight: 700; color: var(--primary); }
+    .rating { color: #f59e0b; }
+    .card-actions { display: flex; gap: 0.45rem; }
+
+    .listing-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 1rem;
+    }
+    .panel {
+      background: #fff; border-radius: var(--radius); padding: 1rem;
+      box-shadow: var(--shadow); border: 1px solid #e5e7eb;
+    }
+    .filters { position: sticky; top: 108px; align-self: start; display: grid; gap: 0.75rem; }
+    .filters label { display: grid; gap: 0.3rem; font-size: 0.94rem; }
+    .toolbar { display: flex; justify-content: space-between; gap: 0.75rem; align-items: center; margin-bottom: 0.8rem; flex-wrap: wrap; }
+    .pagination { display: flex; justify-content: center; gap: 0.4rem; margin-top: 1rem; flex-wrap: wrap; }
+
+    .detail-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem; }
+    .gallery-main {
+      border-radius: var(--radius); overflow: hidden;
+      background: #fff; box-shadow: var(--shadow); position: relative;
+    }
+    .gallery-main img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; transition: transform 0.25s ease; }
+    .gallery-main:hover img { transform: scale(1.2); }
+    .thumbs { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+    .thumbs button { padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; }
+    .thumbs button.active { border-color: var(--primary); }
+    .thumbs img { width: 70px; height: 70px; object-fit: cover; }
+    .variant-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+    .variant-row button.active { background: #dbeafe; border-color: var(--primary); }
+    .qty-control { display: inline-flex; align-items: center; border: 1px solid #d1d5db; border-radius: 10px; overflow: hidden; }
+    .qty-control button { border: none; background: #f3f4f6; padding: 0.55rem 0.8rem; }
+    .qty-control input { width: 54px; text-align: center; border: none; border-left: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; border-radius: 0; }
+
+    .reviews { margin-top: 1rem; display: grid; gap: 0.7rem; }
+    .review { border: 1px solid #e5e7eb; border-radius: 12px; padding: 0.75rem; background: #fff; }
+
+    .drawer-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; z-index: 40;
+    }
+    .cart-drawer {
+      position: fixed; right: 0; top: 0; bottom: 0; width: min(470px, 100%);
+      background: #fff; z-index: 41; transform: translateX(102%);
+      transition: transform 0.25s ease;
+      display: grid; grid-template-rows: auto 1fr auto;
+      box-shadow: -6px 0 24px rgba(0,0,0,0.2);
+    }
+    .cart-drawer.open { transform: translateX(0); }
+    .drawer-head, .drawer-foot { padding: 0.9rem; border-bottom: 1px solid #e5e7eb; }
+    .drawer-foot { border-top: 1px solid #e5e7eb; border-bottom: none; display: grid; gap: 0.6rem; }
+    .cart-items { overflow: auto; padding: 0.9rem; display: grid; gap: 0.7rem; align-content: start; }
+    .cart-item { display: grid; grid-template-columns: 72px 1fr auto; gap: 0.7rem; border: 1px solid #e5e7eb; border-radius: 12px; padding: 0.55rem; }
+    .cart-item img { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; }
+    .totals { display: grid; gap: 0.25rem; font-size: 0.93rem; }
+    .totals strong { display: flex; justify-content: space-between; font-size: 1.02rem; }
+
+    .checkout-wrap { max-width: 860px; margin: 0 auto; }
+    .progress {
+      height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-bottom: 0.8rem;
+    }
+    .progress > span { display: block; height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); width: 33%; transition: width 0.25s ease; }
+    .step-indicators { display: flex; justify-content: space-between; margin-bottom: 0.9rem; color: var(--muted); font-size: 0.9rem; }
+    .step-indicators .active { color: var(--primary); font-weight: 700; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+    .full { grid-column: 1 / -1; }
+
+    .toast {
+      position: fixed; left: 50%; transform: translate(-50%, 22px);
+      bottom: 20px; z-index: 60; background: #111827; color: #fff;
+      padding: 0.65rem 0.85rem; border-radius: 10px; opacity: 0;
+      transition: all 0.24s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .fly-item {
+      position: fixed; width: 48px; height: 48px; border-radius: 10px;
+      z-index: 80; pointer-events: none; transition: all 0.55s cubic-bezier(.17,.67,.35,1.15);
+      box-shadow: var(--shadow);
+    }
+
+    @media (max-width: 1199px) {
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      .promos { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 960px) {
+      .topbar { grid-template-columns: auto auto auto; }
+      .search-wrap { grid-column: 1 / -1; order: 2; }
+      .listing-layout { grid-template-columns: 1fr; }
+      .filters { position: static; }
+      .detail-layout { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 767px) {
+      .product-grid { grid-template-columns: 1fr; }
+      .promos { grid-template-columns: 1fr; }
+      .hamburger { display: inline-block; }
+      .nav-links { display: none; }
+      .nav-links.mobile-open { display: flex; }
+      .topbar { grid-template-columns: auto 1fr auto auto; }
+      .search-wrap { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="topbar">
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle mobile navigation">☰</button>
+        <button id="logoBtn" class="logo" aria-label="Go to homepage">NovaTech</button>
+        <div class="search-wrap" role="search">
+          <input id="globalSearch" type="search" placeholder="Search electronics..." aria-label="Search products" />
+          <button id="globalSearchBtn" class="btn">Search</button>
+        </div>
+        <div class="account">
+          <button id="accountBtn" class="btn secondary" aria-haspopup="true" aria-expanded="false">Account ▾</button>
+          <div id="accountMenu" class="account-menu" role="menu">
+            <button role="menuitem">My Profile</button>
+            <button role="menuitem">Orders</button>
+            <button role="menuitem">Saved Items</button>
+            <button role="menuitem">Logout</button>
+          </div>
+        </div>
+        <button id="cartOpenBtn" class="btn" aria-label="Open cart">
+          Cart <span id="cartBadge" class="badge">0</span>
+        </button>
+      </div>
+      <nav id="topNav" class="nav-links" aria-label="Primary categories navigation"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="homeView" class="view active" aria-label="Homepage"></section>
+    <section id="listingView" class="view" aria-label="Product listing page"></section>
+    <section id="detailView" class="view" aria-label="Product detail page"></section>
+    <section id="checkoutView" class="view" aria-label="Checkout page"></section>
+  </main>
+
+  <div class="drawer-overlay" id="drawerOverlay" aria-hidden="true"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart drawer">
+    <div class="drawer-head">
+      <strong>Shopping Cart</strong>
+      <button class="btn ghost" id="closeCartBtn" style="float:right">Close</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="drawer-foot">
+      <label>Promo code <input id="promoInput" placeholder="SAVE10" aria-label="Promo code" /></label>
+      <label>Estimated shipping ($) <input id="shippingInput" type="number" min="0" step="1" value="8" aria-label="Estimated shipping"/></label>
+      <label>Tax (%) <input id="taxInput" type="number" min="0" step="1" value="7" aria-label="Estimated tax percentage"/></label>
+      <div class="totals" id="totalsBox"></div>
+      <button class="btn success" id="gotoCheckoutBtn">Proceed to Checkout</button>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const BREAKPOINTS = { mobile: 320, tablet: 768, desktop: 1200 };
+    const STORAGE_KEY = "novatech-cart-v1";
+    const PROMO_CODES = { SAVE10: 0.1, TECH5: 0.05 };
+    const products = [
+      { id:"p1", name:"AeroBook X14 Laptop", price:1199, category:"Laptops", rating:4.7, stock:8, colors:["Black","Silver"], sizes:["14-inch"], image:"https://images.unsplash.com/photo-1517336714739-489689fd1ca8?auto=format&fit=crop&w=1200&q=80", gallery:["https://images.unsplash.com/photo-1517336714739-489689fd1ca8?auto=format&fit=crop&w=1200&q=80","https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1200&q=80","https://images.unsplash.com/photo-1527443224154-c4f0612f7e4c?auto=format&fit=crop&w=1200&q=80"], reviews:[{name:"Elena", text:"Very fast and lightweight.", rating:5},{name:"Chris", text:"Battery lasts full workday.", rating:4}] },
+      { id:"p2", name:"PulseBuds Pro", price:149, category:"Audio", rating:4.4, stock:20, colors:["White","Blue"], sizes:["Standard"], image:"https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=1200&q=80", gallery:["https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=1200&q=80","https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=1200&q=80","https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=1200&q=80"], reviews:[{name:"Priya", text:"Great sound quality.", rating:4}] },
+      { id:"p3", name:"Vision 4K Monitor", price:329, category:"Monitors", rating:4.8, stock:11, colors:["Black"], sizes:["27-inch","32-inch"], image:"https://images.unsplash.com/photo-1527443060795-0402a5f19f1c?auto=format&fit=crop&w=1200&q=80", gallery:["https://images.unsplash.com/photo-1527443060795-0402a5f19f1c?auto=format&fit=crop&w=1200&q=80","https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=1200&q=80","https://images.unsplash.com/photo-1593642531955-b62e17bdaa9c?auto=format&fit=crop&w=1200&q=80"], reviews:[{name:"Mario", text:"Color accuracy is excellent.", rating:5}] },
+      { id:"p4", name:"Volt Gaming Mouse", price:69, category:"Accessories", rating:4.3, stock:35, colors:["Black","Red"], sizes:["Standard"], image:"https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=1200&q=80", gallery:["https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=1200&q=80"], reviews:[{name:"Ava", text:"Smooth tracking and grip.", rating:4}] },
+      { id:"p5", name:"NovaPhone Z", price:899, category:"Phones", rating:4.6, stock:9, colors:["Blue","Gray"], sizes:["128GB","256GB"], image:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1200&q=80", gallery:["https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1200&q=80","https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=1200&q=80"], reviews:[{name:"Nina", text:"Camera is fantastic.", rating:5}] },
+      { id:"p6", name:"ChargeHub 6-in-1", price:49, category:"Accessories", rating:4.2, stock:42, colors:["White"], sizes:["Standard"], image:"https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=1200&q=80", gallery:["https://images.unsplash.com/photo-1586953208448-b95a79798f07?auto=format&fit=crop&w=1200&q=80"], reviews:[{name:"Leo", text:"Very handy for travel.", rating:4}] },
+      { id:"p7", name:"StreamCam Ultra", price:199, category:"Cameras", rating:4.5, stock:14, colors:["Black"], sizes:["Standard"], image:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1200&q=80", gallery:["https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1200&q=80"], reviews:[{name:"James", text:"Excellent for meetings.", rating:5}] },
+      { id:"p8", name:"MechKeys RGB Keyboard", price:129, category:"Accessories", rating:4.7, stock:16, colors:["Black","White"], sizes:["TKL","Full"], image:"https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?auto=format&fit=crop&w=1200&q=80", gallery:["https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?auto=format&fit=crop&w=1200&q=80"], reviews:[{name:"Den", text:"Typing feel is excellent.", rating:5}] }
+    ];
+    const categories = [...new Set(products.map(p => p.category))];
+
+    const state = {
+      route: "home",
+      selectedProductId: null,
+      cart: loadCart(),
+      filters: { category: "All", maxPrice: 2000, minRating: 0, sort: "featured", search: "" },
+      page: 1,
+      perPage: 6,
+      promoCode: "",
+      shipping: 8,
+      taxRate: 7,
+      checkoutStep: 1,
+      checkoutData: { guest:true, shipping:{}, payment:{ savedMethod:"" } }
+    };
+
+    const refs = {
+      topNav: document.getElementById("topNav"),
+      homeView: document.getElementById("homeView"),
+      listingView: document.getElementById("listingView"),
+      detailView: document.getElementById("detailView"),
+      checkoutView: document.getElementById("checkoutView"),
+      cartDrawer: document.getElementById("cartDrawer"),
+      drawerOverlay: document.getElementById("drawerOverlay"),
+      cartItems: document.getElementById("cartItems"),
+      cartBadge: document.getElementById("cartBadge"),
+      totalsBox: document.getElementById("totalsBox"),
+      toast: document.getElementById("toast"),
+      accountMenu: document.getElementById("accountMenu"),
+      accountBtn: document.getElementById("accountBtn"),
+      globalSearch: document.getElementById("globalSearch")
+    };
+
+    function loadCart() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+      catch { return []; }
+    }
+    function saveCart() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cart)); }
+    function syncAcrossTabs() {
+      window.addEventListener("storage", (e) => {
+        if (e.key === STORAGE_KEY) {
+          state.cart = loadCart();
+          renderCart();
+          updateCartBadge();
+        }
+      });
+    }
+    function money(n) { return "$" + Number(n).toFixed(2); }
+    function star(r) { return "★".repeat(Math.floor(r)) + "☆".repeat(5 - Math.floor(r)); }
+    function toast(msg) {
+      refs.toast.textContent = msg;
+      refs.toast.classList.add("show");
+      setTimeout(() => refs.toast.classList.remove("show"), 1800);
+    }
+    function showLoading(target) {
+      target.innerHTML = '<div style="display:grid;place-items:center;padding:2rem"><div class="spinner" aria-label="Loading"></div></div>';
+    }
+    function navigate(route, options = {}) {
+      state.route = route;
+      if (options.productId) state.selectedProductId = options.productId;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      if (route === "home") refs.homeView.classList.add("active");
+      if (route === "listing") refs.listingView.classList.add("active");
+      if (route === "detail") refs.detailView.classList.add("active");
+      if (route === "checkout") refs.checkoutView.classList.add("active");
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function currentProducts() {
+      let list = products.filter(p =>
+        (state.filters.category === "All" || p.category === state.filters.category) &&
+        p.price <= state.filters.maxPrice &&
+        p.rating >= state.filters.minRating &&
+        p.name.toLowerCase().includes(state.filters.search.toLowerCase())
+      );
+      if (state.filters.sort === "priceAsc") list.sort((a,b) => a.price - b.price);
+      if (state.filters.sort === "priceDesc") list.sort((a,b) => b.price - a.price);
+      if (state.filters.sort === "rating") list.sort((a,b) => b.rating - a.rating);
+      return list;
+    }
+
+    function productCard(p) {
+      return `
+        <article class="card" tabindex="0" aria-label="${p.name}">
+          <img src="${p.image}" alt="${p.name}" loading="lazy" />
+          <div class="card-body">
+            <strong>${p.name}</strong>
+            <div class="meta">${p.category}</div>
+            <div class="rating" aria-label="Rating ${p.rating}">${star(p.rating)} (${p.rating})</div>
+            <div class="price">${money(p.price)}</div>
+            <div class="card-actions">
+              <button class="btn secondary" data-view="${p.id}">View</button>
+              <button class="btn" data-add="${p.id}">Add to cart</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderNav() {
+      refs.topNav.innerHTML = `<button class="btn ghost" data-route="home">Home</button>
+        <button class="btn ghost" data-route="listing">All Products</button>
+        ${categories.map(c => `<button data-cat="${c}" class="btn ghost">${c}</button>`).join("")}`;
+    }
+
+    function renderHome() {
+      showLoading(refs.homeView);
+      setTimeout(() => {
+        const featured = products.slice(0, 4);
+        refs.homeView.innerHTML = `
+          <section class="hero" aria-labelledby="heroTitle">
+            <h1 id="heroTitle">Smart Electronics for Work, Play, and Everyday Life</h1>
+            <p>Discover premium gadgets with fast delivery, secure checkout, and personalized recommendations.</p>
+            <div class="hero-search">
+              <input id="heroSearch" placeholder="Search laptops, phones, accessories..." aria-label="Search from hero section"/>
+              <button class="btn" id="heroSearchBtn">Find Products</button>
+              <button class="btn secondary" id="shopNowBtn">Shop Now</button>
+            </div>
+          </section>
+          <div class="promos">
+            <div class="promo"><strong>Free Shipping</strong><p>On orders above $299 within 2-3 business days.</p></div>
+            <div class="promo"><strong>Spring Sale</strong><p>Up to 35% off on accessories and audio devices.</p></div>
+            <div class="promo"><strong>Student Deals</strong><p>Extra discounts on laptops and productivity tools.</p></div>
+          </div>
+          <div class="section-title"><h2>Featured Products</h2><button class="btn secondary" id="seeAllBtn">See all</button></div>
+          <div class="product-grid">${featured.map(productCard).join("")}</div>
+        `;
+      }, 320);
+    }
+
+    function renderListing() {
+      showLoading(refs.listingView);
+      setTimeout(() => {
+        const list = currentProducts();
+        const totalPages = Math.max(1, Math.ceil(list.length / state.perPage));
+        if (state.page > totalPages) state.page = totalPages;
+        const start = (state.page - 1) * state.perPage;
+        const paged = list.slice(start, start + state.perPage);
+        refs.listingView.innerHTML = `
+          <div class="listing-layout">
+            <aside class="panel filters">
+              <h3>Filters</h3>
+              <label>Category
+                <select id="filterCategory" aria-label="Filter by category">
+                  <option>All</option>${categories.map(c => `<option ${state.filters.category===c?"selected":""}>${c}</option>`).join("")}
+                </select>
+              </label>
+              <label>Max Price (${state.filters.maxPrice})
+                <input id="filterPrice" type="range" min="50" max="2000" step="10" value="${state.filters.maxPrice}" />
+              </label>
+              <label>Minimum Rating
+                <select id="filterRating" aria-label="Filter by rating">
+                  ${[0,3,4,4.5].map(r => `<option value="${r}" ${Number(state.filters.minRating)===r?"selected":""}>${r || "Any"}</option>`).join("")}
+                </select>
+              </label>
+              <button id="clearFiltersBtn" class="btn ghost">Clear</button>
+            </aside>
+            <section class="panel">
+              <div class="toolbar">
+                <strong>${list.length} products found</strong>
+                <label>Sort
+                  <select id="sortProducts">
+                    <option value="featured" ${state.filters.sort==="featured"?"selected":""}>Featured</option>
+                    <option value="priceAsc" ${state.filters.sort==="priceAsc"?"selected":""}>Price: Low to high</option>
+                    <option value="priceDesc" ${state.filters.sort==="priceDesc"?"selected":""}>Price: High to low</option>
+                    <option value="rating" ${state.filters.sort==="rating"?"selected":""}>Top rated</option>
+                  </select>
+                </label>
+              </div>
+              <div class="product-grid">${paged.map(productCard).join("") || "<p>No products match your filters.</p>"}</div>
+              <div class="pagination">
+                ${Array.from({length: totalPages}, (_,i) => i+1).map(p => `<button class="btn ${state.page===p?"":"secondary"}" data-page="${p}" aria-label="Go to page ${p}">${p}</button>`).join("")}
+              </div>
+            </section>
+          </div>
+        `;
+      }, 280);
+    }
+
+    function renderDetail() {
+      const p = products.find(x => x.id === state.selectedProductId) || products[0];
+      state.selectedProductId = p.id;
+      const related = products.filter(x => x.category === p.category && x.id !== p.id).slice(0, 4);
+      refs.detailView.innerHTML = `
+        <div class="detail-layout">
+          <div>
+            <div class="gallery-main"><img id="mainDetailImg" src="${p.gallery[0]}" alt="${p.name}" /></div>
+            <div class="thumbs">${p.gallery.map((g,i) => `<button class="${i===0?"active":""}" data-gallery="${g}" aria-label="View image ${i+1}"><img src="${g}" alt="${p.name} image ${i+1}" /></button>`).join("")}</div>
+          </div>
+          <div class="panel">
+            <h2>${p.name}</h2>
+            <div class="meta">${p.category}</div>
+            <div class="rating">${star(p.rating)} (${p.rating})</div>
+            <h3 class="price">${money(p.price)}</h3>
+            <div><strong>Colors</strong><div class="variant-row">${p.colors.map((c,i) => `<button class="${i===0?"active":""}" data-color="${c}">${c}</button>`).join("")}</div></div>
+            <div><strong>Size/Model</strong><div class="variant-row">${p.sizes.map((s,i) => `<button class="${i===0?"active":""}" data-size="${s}">${s}</button>`).join("")}</div></div>
+            <div style="margin-top:0.7rem"><strong>Quantity</strong>
+              <div class="qty-control">
+                <button id="detailQtyMinus" aria-label="Decrease quantity">-</button>
+                <input id="detailQty" type="number" min="1" value="1" />
+                <button id="detailQtyPlus" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:0.5rem;margin-top:0.9rem;flex-wrap:wrap">
+              <button class="btn success" id="detailAddBtn">Add to Cart</button>
+              <button class="btn secondary" id="backToListingBtn">Back to products</button>
+            </div>
+            <p class="meta">Stock available: ${p.stock}</p>
+          </div>
+        </div>
+        <section class="reviews">
+          <h3>Customer Reviews</h3>
+          ${p.reviews.map(r => `<article class="review"><strong>${r.name}</strong> <span class="rating">${star(r.rating)}</span><p>${r.text}</p></article>`).join("")}
+        </section>
+        <section>
+          <div class="section-title"><h3>Related Products</h3></div>
+          <div class="product-grid">${related.map(productCard).join("")}</div>
+        </section>
+      `;
+    }
+
+    function lineItemTotals() {
+      const subtotal = state.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const discount = PROMO_CODES[state.promoCode] ? subtotal * PROMO_CODES[state.promoCode] : 0;
+      const shipping = Number(state.shipping) || 0;
+      const tax = ((subtotal - discount) * ((Number(state.taxRate) || 0)/100));
+      const total = Math.max(0, subtotal - discount + shipping + tax);
+      return { subtotal, discount, shipping, tax, total };
+    }
+
+    function renderCart() {
+      if (!state.cart.length) {
+        refs.cartItems.innerHTML = `<div class="panel"><h3>Your cart is empty</h3><p class="meta">Explore trending items below.</p>
+          <div class="product-grid">${products.slice(0,2).map(productCard).join("")}</div></div>`;
+      } else {
+        refs.cartItems.innerHTML = state.cart.map(item => `
+          <article class="cart-item">
+            <img src="${item.image}" alt="${item.name}" />
+            <div>
+              <strong>${item.name}</strong>
+              <div class="meta">${item.color || ""} ${item.size || ""}</div>
+              <div class="price">${money(item.price)}</div>
+              <div class="qty-control" style="margin-top:0.35rem">
+                <button data-qtyminus="${item.key}" aria-label="Decrease quantity">-</button>
+                <input value="${item.qty}" readonly />
+                <button data-qtyplus="${item.key}" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+            <button class="btn ghost" data-remove="${item.key}" aria-label="Remove item">Remove</button>
+          </article>
+        `).join("");
+      }
+      const t = lineItemTotals();
+      refs.totalsBox.innerHTML = `
+        <div>Subtotal <span style="float:right">${money(t.subtotal)}</span></div>
+        <div>Discount <span style="float:right">-${money(t.discount)}</span></div>
+        <div>Shipping <span style="float:right">${money(t.shipping)}</span></div>
+        <div>Tax <span style="float:right">${money(t.tax)}</span></div>
+        <strong>Total <span>${money(t.total)}</span></strong>
+      `;
+    }
+
+    function renderCheckout() {
+      const t = lineItemTotals();
+      refs.checkoutView.innerHTML = `
+        <div class="checkout-wrap panel">
+          <h2>Checkout</h2>
+          <div class="progress"><span style="width:${state.checkoutStep * 33.33}%"></span></div>
+          <div class="step-indicators">
+            <span class="${state.checkoutStep===1?"active":""}">1. Shipping</span>
+            <span class="${state.checkoutStep===2?"active":""}">2. Payment</span>
+            <span class="${state.checkoutStep===3?"active":""}">3. Review</span>
+          </div>
+          ${state.checkoutStep===1 ? `
+            <h3>Shipping Details</h3>
+            <label><input id="guestCheck" type="checkbox" ${state.checkoutData.guest?"checked":""}/> Continue as guest</label>
+            <div class="form-grid">
+              <input class="full" id="shipName" placeholder="Full name" />
+              <input id="shipEmail" placeholder="Email" />
+              <input id="shipPhone" placeholder="Phone" />
+              <input class="full" id="shipAddress" placeholder="Street address" />
+              <input id="shipCity" placeholder="City" />
+              <input id="shipZip" placeholder="ZIP code" />
+            </div>
+          ` : ""}
+          ${state.checkoutStep===2 ? `
+            <h3>Payment</h3>
+            <label>Saved payment methods
+              <select id="savedMethod">
+                <option value="">Select</option>
+                <option>Visa •••• 8831</option>
+                <option>Mastercard •••• 2209</option>
+              </select>
+            </label>
+            <div class="form-grid">
+              <input id="cardName" class="full" placeholder="Name on card" />
+              <input id="cardNum" class="full" placeholder="Card number" />
+              <input id="cardExp" placeholder="MM/YY" />
+              <input id="cardCvv" placeholder="CVV" />
+            </div>
+          ` : ""}
+          ${state.checkoutStep===3 ? `
+            <h3>Order Review</h3>
+            <p class="meta">${state.cart.length} item(s) in cart</p>
+            <div class="totals">
+              <div>Subtotal <span style="float:right">${money(t.subtotal)}</span></div>
+              <div>Shipping <span style="float:right">${money(t.shipping)}</span></div>
+              <div>Tax <span style="float:right">${money(t.tax)}</span></div>
+              <strong>Total <span>${money(t.total)}</span></strong>
+            </div>
+            <p class="meta">By placing your order, you agree to terms and privacy policy.</p>
+          ` : ""}
+          <div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;margin-top:0.9rem">
+            <button class="btn ghost" id="checkoutPrevBtn" ${state.checkoutStep===1?"disabled":""}>Back</button>
+            ${state.checkoutStep < 3 ? `<button class="btn" id="checkoutNextBtn">Continue</button>` : `<button class="btn success" id="placeOrderBtn">Place Order</button>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      renderNav();
+      updateCartBadge();
+      if (state.route === "home") renderHome();
+      if (state.route === "listing") renderListing();
+      if (state.route === "detail") renderDetail();
+      if (state.route === "checkout") renderCheckout();
+      renderCart();
+    }
+
+    function updateCartBadge() {
+      const count = state.cart.reduce((s,i) => s + i.qty, 0);
+      refs.cartBadge.textContent = count;
+    }
+
+    function addToCart(productId, qty = 1, variant = {}) {
+      const p = products.find(x => x.id === productId);
+      if (!p) return;
+      const key = `${p.id}-${variant.color || p.colors[0]}-${variant.size || p.sizes[0]}`;
+
+      const optimistic = { key, productId: p.id, name: p.name, image: p.image, price: p.price, qty, color: variant.color || p.colors[0], size: variant.size || p.sizes[0] };
+      const existing = state.cart.find(i => i.key === key);
+      if (existing) existing.qty += qty; else state.cart.push(optimistic);
+      updateCartBadge(); renderCart(); saveCart();
+      toast("Item added to cart");
+
+      setTimeout(() => {
+        const inCart = state.cart.find(i => i.key === key);
+        if (inCart && inCart.qty > p.stock) {
+          inCart.qty = p.stock;
+          toast("Adjusted: reached stock limit");
+          renderCart(); updateCartBadge(); saveCart();
+        }
+      }, 300);
+    }
+
+    function animateFlyIn(imgEl) {
+      if (!imgEl) return;
+      const cartBtn = document.getElementById("cartOpenBtn");
+      const start = imgEl.getBoundingClientRect();
+      const end = cartBtn.getBoundingClientRect();
+      const fly = document.createElement("img");
+      fly.src = imgEl.src;
+      fly.className = "fly-item";
+      fly.style.left = start.left + "px";
+      fly.style.top = start.top + "px";
+      document.body.appendChild(fly);
+      requestAnimationFrame(() => {
+        fly.style.left = end.left + "px";
+        fly.style.top = end.top + "px";
+        fly.style.opacity = "0.35";
+        fly.style.transform = "scale(0.3)";
+      });
+      setTimeout(() => fly.remove(), 620);
+    }
+
+    function openCart() {
+      refs.drawerOverlay.style.display = "block";
+      refs.cartDrawer.classList.add("open");
+    }
+    function closeCart() {
+      refs.drawerOverlay.style.display = "none";
+      refs.cartDrawer.classList.remove("open");
+    }
+
+    function bindGlobalEvents() {
+      document.addEventListener("click", (e) => {
+        const t = e.target;
+        if (t.matches("[data-route]")) navigate(t.dataset.route);
+        if (t.matches("[data-cat]")) {
+          state.filters.category = t.dataset.cat;
+          state.page = 1;
+          navigate("listing");
+        }
+        if (t.matches("[data-view]")) navigate("detail", { productId: t.dataset.view });
+        if (t.matches("[data-page]")) { state.page = Number(t.dataset.page); renderListing(); }
+        if (t.matches("[data-add]")) {
+          addToCart(t.dataset.add, 1);
+          animateFlyIn(t.closest(".card")?.querySelector("img"));
+        }
+        if (t.matches("[data-remove]")) {
+          state.cart = state.cart.filter(i => i.key !== t.dataset.remove);
+          saveCart(); renderCart(); updateCartBadge();
+        }
+        if (t.matches("[data-qtyplus]")) {
+          const i = state.cart.find(x => x.key === t.dataset.qtyplus);
+          const p = products.find(x => x.id === i.productId);
+          if (i.qty < p.stock) i.qty++; else toast("No more stock available");
+          saveCart(); renderCart(); updateCartBadge();
+        }
+        if (t.matches("[data-qtyminus]")) {
+          const i = state.cart.find(x => x.key === t.dataset.qtyminus);
+          if (i.qty > 1) i.qty--; else state.cart = state.cart.filter(x => x.key !== i.key);
+          saveCart(); renderCart(); updateCartBadge();
+        }
+      });
+
+      document.addEventListener("input", (e) => {
+        const id = e.target.id;
+        if (id === "filterPrice") { state.filters.maxPrice = Number(e.target.value); renderListing(); }
+        if (id === "promoInput") { state.promoCode = e.target.value.trim().toUpperCase(); renderCart(); }
+        if (id === "shippingInput") { state.shipping = Number(e.target.value); renderCart(); }
+        if (id === "taxInput") { state.taxRate = Number(e.target.value); renderCart(); }
+        if (id === "globalSearch" || id === "heroSearch") { state.filters.search = e.target.value; }
+      });
+
+      document.addEventListener("change", (e) => {
+        const id = e.target.id;
+        if (id === "filterCategory") { state.filters.category = e.target.value; state.page = 1; renderListing(); }
+        if (id === "filterRating") { state.filters.minRating = Number(e.target.value); state.page = 1; renderListing(); }
+        if (id === "sortProducts") { state.filters.sort = e.target.value; renderListing(); }
+        if (id === "savedMethod") state.checkoutData.payment.savedMethod = e.target.value;
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeCart();
+        if (e.key === "Enter" && document.activeElement?.id === "globalSearch") {
+          navigate("listing"); renderListing();
+        }
+      });
+
+      refs.drawerOverlay.addEventListener("click", closeCart);
+      document.getElementById("closeCartBtn").addEventListener("click", closeCart);
+      document.getElementById("cartOpenBtn").addEventListener("click", openCart);
+      document.getElementById("logoBtn").addEventListener("click", () => navigate("home"));
+      document.getElementById("globalSearchBtn").addEventListener("click", () => navigate("listing"));
+      document.getElementById("gotoCheckoutBtn").addEventListener("click", () => {
+        if (!state.cart.length) return toast("Your cart is empty");
+        closeCart(); navigate("checkout");
+      });
+      refs.accountBtn.addEventListener("click", () => {
+        const open = refs.accountMenu.style.display === "block";
+        refs.accountMenu.style.display = open ? "none" : "block";
+        refs.accountBtn.setAttribute("aria-expanded", String(!open));
+      });
+      document.getElementById("hamburgerBtn").addEventListener("click", () => {
+        document.getElementById("topNav").classList.toggle("mobile-open");
+      });
+
+      document.addEventListener("click", (e) => {
+        const id = e.target.id;
+        if (id === "shopNowBtn" || id === "seeAllBtn" || id === "heroSearchBtn") navigate("listing");
+        if (id === "clearFiltersBtn") {
+          state.filters = { category: "All", maxPrice: 2000, minRating: 0, sort: "featured", search: "" };
+          state.page = 1;
+          renderListing();
+        }
+        if (id === "backToListingBtn") navigate("listing");
+        if (id === "detailQtyPlus") {
+          const q = document.getElementById("detailQty");
+          q.value = Number(q.value) + 1;
+        }
+        if (id === "detailQtyMinus") {
+          const q = document.getElementById("detailQty");
+          q.value = Math.max(1, Number(q.value) - 1);
+        }
+        if (id === "detailAddBtn") {
+          const p = products.find(x => x.id === state.selectedProductId);
+          const qty = Number(document.getElementById("detailQty").value) || 1;
+          const color = document.querySelector("[data-color].active")?.dataset.color || p.colors[0];
+          const size = document.querySelector("[data-size].active")?.dataset.size || p.sizes[0];
+          addToCart(p.id, qty, { color, size });
+          animateFlyIn(document.getElementById("mainDetailImg"));
+        }
+        if (id === "checkoutNextBtn") { state.checkoutStep = Math.min(3, state.checkoutStep + 1); renderCheckout(); }
+        if (id === "checkoutPrevBtn") { state.checkoutStep = Math.max(1, state.checkoutStep - 1); renderCheckout(); }
+        if (id === "placeOrderBtn") {
+          toast("Order placed successfully!");
+          state.cart = [];
+          saveCart();
+          updateCartBadge();
+          state.checkoutStep = 1;
+          navigate("home");
+        }
+        if (e.target.matches("[data-gallery]")) {
+          document.getElementById("mainDetailImg").src = e.target.closest("button").dataset.gallery;
+          document.querySelectorAll("[data-gallery]").forEach(b => b.classList.remove("active"));
+          e.target.closest("button").classList.add("active");
+        }
+        if (e.target.matches("[data-color], [data-size]")) {
+          document.querySelectorAll(`[data-${e.target.dataset.color ? "color" : "size"}]`).forEach(b => b.classList.remove("active"));
+          e.target.classList.add("active");
+        }
+      });
+    }
+
+    function init() {
+      bindGlobalEvents();
+      syncAcrossTabs();
+      render();
+      console.log("Responsive test targets:", BREAKPOINTS.mobile, BREAKPOINTS.tablet, BREAKPOINTS.desktop);
+    }
+    init();
+  </script>
+</body>
+</html>
